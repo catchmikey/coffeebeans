@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Coffee Bean Catcher</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a0a00 0%, #3d1f0d 50%, #2d1508 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #score-display {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            color: #f5deb3;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            z-index: 100;
+        }
+
+        #high-score-display {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            color: #ffd700;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            z-index: 100;
+        }
+
+        #lives-display {
+            position: fixed;
+            top: 55px;
+            left: 20px;
+            color: #ff6b6b;
+            font-size: 20px;
+            z-index: 100;
+        }
+
+        #combo-display {
+            position: fixed;
+            top: 90px;
+            left: 20px;
+            color: #ff9f43;
+            font-size: 18px;
+            font-weight: bold;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        #combo-display.visible {
+            opacity: 1;
+        }
+
+        .bean {
+            position: absolute;
+            width: 50px;
+            height: 30px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            filter: drop-shadow(3px 3px 5px rgba(0,0,0,0.4));
+        }
+
+        .bean:active {
+            transform: scale(0.9);
+        }
+
+        .bean svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .golden-bean {
+            animation: golden-glow 0.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes golden-glow {
+            from { filter: drop-shadow(0 0 10px #ffd700) drop-shadow(0 0 20px #ffa500); }
+            to { filter: drop-shadow(0 0 20px #ffd700) drop-shadow(0 0 30px #ffa500); }
+        }
+
+        .catch-effect {
+            position: absolute;
+            pointer-events: none;
+            font-size: 24px;
+            font-weight: bold;
+            color: #4ade80;
+            animation: float-up 0.8s ease-out forwards;
+            z-index: 50;
+        }
+
+        @keyframes float-up {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-50px) scale(1.5); }
+        }
+
+        #start-screen, #game-over-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.85);
+            z-index: 200;
+        }
+
+        #start-screen h1, #game-over-screen h1 {
+            color: #f5deb3;
+            font-size: 36px;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+        }
+
+        #start-screen p, #game-over-screen p {
+            color: #d4a574;
+            font-size: 18px;
+            margin-bottom: 15px;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .game-btn {
+            background: linear-gradient(145deg, #8b4513, #a0522d);
+            color: #f5deb3;
+            border: none;
+            padding: 18px 50px;
+            font-size: 22px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+            transition: all 0.2s;
+        }
+
+        .game-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+        }
+
+        #final-score {
+            color: #ffd700;
+            font-size: 48px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        #new-high-score {
+            color: #ff6b6b;
+            font-size: 24px;
+            font-weight: bold;
+            animation: pulse 0.5s ease-in-out infinite alternate;
+            display: none;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+
+        .bean-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .instructions {
+            background: rgba(139, 69, 19, 0.3);
+            padding: 15px 25px;
+            border-radius: 15px;
+            margin: 20px;
+            max-width: 300px;
+        }
+
+        .instructions li {
+            color: #d4a574;
+            font-size: 14px;
+            margin: 8px 0;
+            list-style: none;
+        }
+
+        .instructions li::before {
+            content: "☕ ";
+        }
+
+        #level-display {
+            position: fixed;
+            top: 55px;
+            right: 20px;
+            color: #90cdf4;
+            font-size: 16px;
+            z-index: 100;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="score-display">Score: 0</div>
+        <div id="high-score-display">Best: 0</div>
+        <div id="lives-display">❤️ ❤️ ❤️</div>
+        <div id="level-display">Level 1</div>
+        <div id="combo-display">Combo x1</div>
+    </div>
+
+    <div id="start-screen">
+        <div class="bean-icon">☕</div>
+        <h1>Coffee Bean Catcher</h1>
+        <p>Tap the falling beans before they hit the ground!</p>
+        <div class="instructions">
+            <li>Tap beans to catch them</li>
+            <li>Golden beans = bonus points!</li>
+            <li>Build combos for multipliers</li>
+            <li>Don't let 3 beans fall!</li>
+        </div>
+        <button class="game-btn" id="start-btn">Play Now</button>
+    </div>
+
+    <div id="game-over-screen" class="hidden">
+        <h1>Game Over!</h1>
+        <p>Your Score</p>
+        <div id="final-score">0</div>
+        <div id="new-high-score">🏆 New High Score! 🏆</div>
+        <button class="game-btn" id="restart-btn">Play Again</button>
+    </div>
+
+    <script>
+        const gameContainer = document.getElementById('game-container');
+        const scoreDisplay = document.getElementById('score-display');
+        const highScoreDisplay = document.getElementById('high-score-display');
+        const livesDisplay = document.getElementById('lives-display');
+        const levelDisplay = document.getElementById('level-display');
+        const comboDisplay = document.getElementById('combo-display');
+        const startScreen = document.getElementById('start-screen');
+        const gameOverScreen = document.getElementById('game-over-screen');
+        const finalScoreEl = document.getElementById('final-score');
+        const newHighScoreEl = document.getElementById('new-high-score');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        let score = 0;
+        let highScore = localStorage.getItem('coffeeBeanHighScore') || 0;
+        let lives = 3;
+        let level = 1;
+        let combo = 0;
+        let gameRunning = false;
+        let beans = [];
+        let spawnInterval;
+        let gameLoop;
+        let lastCatchTime = 0;
+
+        highScoreDisplay.textContent = `Best: ${highScore}`;
+
+        function createBeanSVG(isGolden = false) {
+            const color1 = isGolden ? '#ffd700' : '#6b4423';
+            const color2 = isGolden ? '#ffed4a' : '#8b5a2b';
+            const color3 = isGolden ? '#f59e0b' : '#4a2c0a';
+
+            return `
+                <svg viewBox="0 0 50 30" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="25" cy="15" rx="23" ry="13" fill="${color1}"/>
+                    <ellipse cx="25" cy="14" rx="20" ry="10" fill="${color2}"/>
+                    <path d="M 25 5 Q 25 15 25 25" stroke="${color3}" stroke-width="2" fill="none"/>
+                    <ellipse cx="18" cy="11" rx="5" ry="3" fill="rgba(255,255,255,0.2)"/>
+                </svg>
+            `;
+        }
+
+        function spawnBean() {
+            if (!gameRunning) return;
+
+            const bean = document.createElement('div');
+            bean.className = 'bean';
+
+            const isGolden = Math.random() < 0.1;
+            if (isGolden) {
+                bean.classList.add('golden-bean');
+                bean.dataset.golden = 'true';
+            }
+
+            bean.innerHTML = createBeanSVG(isGolden);
+
+            const maxX = window.innerWidth - 60;
+            bean.style.left = Math.random() * maxX + 'px';
+            bean.style.top = '-40px';
+
+            const baseSpeed = 1.5 + (level * 0.3);
+            bean.dataset.speed = baseSpeed + Math.random() * 1.5;
+            bean.dataset.id = Date.now() + Math.random();
+
+            bean.addEventListener('click', catchBean);
+            bean.addEventListener('touchstart', catchBean, { passive: false });
+
+            gameContainer.appendChild(bean);
+            beans.push(bean);
+        }
+
+        function catchBean(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const bean = e.currentTarget;
+            if (!bean.parentNode) return;
+
+            const now = Date.now();
+            if (now - lastCatchTime < 300) {
+                combo++;
+            } else {
+                combo = 1;
+            }
+            lastCatchTime = now;
+
+            const isGolden = bean.dataset.golden === 'true';
+            let points = isGolden ? 50 : 10;
+            points *= Math.min(combo, 10);
+
+            score += points;
+            scoreDisplay.textContent = `Score: ${score}`;
+
+            if (combo > 1) {
+                comboDisplay.textContent = `Combo x${Math.min(combo, 10)}!`;
+                comboDisplay.classList.add('visible');
+            }
+
+            showCatchEffect(bean, points, isGolden);
+
+            beans = beans.filter(b => b.dataset.id !== bean.dataset.id);
+            bean.remove();
+
+            checkLevelUp();
+        }
+
+        function showCatchEffect(bean, points, isGolden) {
+            const effect = document.createElement('div');
+            effect.className = 'catch-effect';
+            effect.textContent = `+${points}`;
+            effect.style.left = bean.style.left;
+            effect.style.top = bean.style.top;
+            if (isGolden) {
+                effect.style.color = '#ffd700';
+            }
+            gameContainer.appendChild(effect);
+
+            setTimeout(() => effect.remove(), 800);
+        }
+
+        function checkLevelUp() {
+            const newLevel = Math.floor(score / 200) + 1;
+            if (newLevel > level) {
+                level = newLevel;
+                levelDisplay.textContent = `Level ${level}`;
+
+                clearInterval(spawnInterval);
+                const spawnRate = Math.max(400, 1200 - (level * 100));
+                spawnInterval = setInterval(spawnBean, spawnRate);
+            }
+        }
+
+        function updateGame() {
+            if (!gameRunning) return;
+
+            const screenHeight = window.innerHeight;
+
+            beans.forEach(bean => {
+                const currentTop = parseFloat(bean.style.top);
+                const newTop = currentTop + parseFloat(bean.dataset.speed);
+                bean.style.top = newTop + 'px';
+
+                if (newTop > screenHeight) {
+                    beans = beans.filter(b => b.dataset.id !== bean.dataset.id);
+                    bean.remove();
+                    loseLife();
+                }
+            });
+
+            if (Date.now() - lastCatchTime > 1500 && combo > 0) {
+                combo = 0;
+                comboDisplay.classList.remove('visible');
+            }
+        }
+
+        function loseLife() {
+            lives--;
+            updateLivesDisplay();
+
+            if (lives <= 0) {
+                endGame();
+            }
+        }
+
+        function updateLivesDisplay() {
+            livesDisplay.textContent = '❤️ '.repeat(lives) + '🖤 '.repeat(3 - lives);
+        }
+
+        function startGame() {
+            score = 0;
+            lives = 3;
+            level = 1;
+            combo = 0;
+            gameRunning = true;
+
+            beans.forEach(bean => bean.remove());
+            beans = [];
+
+            scoreDisplay.textContent = 'Score: 0';
+            levelDisplay.textContent = 'Level 1';
+            updateLivesDisplay();
+            comboDisplay.classList.remove('visible');
+
+            startScreen.classList.add('hidden');
+            gameOverScreen.classList.add('hidden');
+
+            spawnInterval = setInterval(spawnBean, 1200);
+            gameLoop = setInterval(updateGame, 16);
+
+            setTimeout(spawnBean, 500);
+        }
+
+        function endGame() {
+            gameRunning = false;
+            clearInterval(spawnInterval);
+            clearInterval(gameLoop);
+
+            beans.forEach(bean => bean.remove());
+            beans = [];
+
+            finalScoreEl.textContent = score;
+
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('coffeeBeanHighScore', highScore);
+                highScoreDisplay.textContent = `Best: ${highScore}`;
+                newHighScoreEl.style.display = 'block';
+            } else {
+                newHighScoreEl.style.display = 'none';
+            }
+
+            gameOverScreen.classList.remove('hidden');
+        }
+
+        startBtn.addEventListener('click', startGame);
+        startBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            startGame();
+        }, { passive: false });
+
+        restartBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            startGame();
+        }, { passive: false });
+
+        document.addEventListener('touchmove', (e) => {
+            if (gameRunning) e.preventDefault();
+        }, { passive: false });
+    </script>
+</body>
+</html>
