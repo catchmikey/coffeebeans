@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Content Distribution Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Content Distribution Dashboard</h1>
+    <p class="subtitle">Generate platform-specific copy from one set of inputs.</p>
+
+    <form id="content-form" class="form-card">
+      <div class="form-grid">
+        <div class="form-group full-width">
+          <label for="title">Video Title</label>
+          <input type="text" id="title" placeholder="e.g. Why your Webflow site is slow (and how to fix it)">
+        </div>
+
+        <div class="form-group full-width">
+          <label for="description">Core Description / Talking Points</label>
+          <textarea id="description" rows="4" placeholder="Main points you want to cover..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="keywords">Target Keywords</label>
+          <input type="text" id="keywords" placeholder="webflow performance, site speed">
+        </div>
+
+        <div class="form-group">
+          <label for="hashtags">Raw Hashtags</label>
+          <input type="text" id="hashtags" placeholder="#webflow, #webdesign, #seo">
+        </div>
+
+        <div class="form-group">
+          <label for="cta-text">CTA Text</label>
+          <input type="text" id="cta-text" placeholder="Book a free audit">
+        </div>
+
+        <div class="form-group">
+          <label for="cta-url">CTA URL</label>
+          <input type="url" id="cta-url" placeholder="https://webodew.com/audit">
+        </div>
+
+        <div class="form-group full-width">
+          <label>Platforms</label>
+          <div class="platform-group">
+            <label class="platform-check">
+              <input type="checkbox" name="platform" value="youtube">
+              <span class="icon">&#9654;&#65039;</span> YouTube
+            </label>
+            <label class="platform-check">
+              <input type="checkbox" name="platform" value="linkedin">
+              <span class="icon">&#128188;</span> LinkedIn
+            </label>
+            <label class="platform-check">
+              <input type="checkbox" name="platform" value="instagram">
+              <span class="icon">&#128247;</span> Instagram
+            </label>
+            <label class="platform-check">
+              <input type="checkbox" name="platform" value="tiktok">
+              <span class="icon">&#127925;</span> TikTok
+            </label>
+            <label class="platform-check">
+              <input type="checkbox" name="platform" value="twitter">
+              <span class="icon">&#120143;</span> X / Twitter
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" id="btn-submit" class="btn-generate">Generate Copy</button>
+        <span id="status" class="status-msg"></span>
+      </div>
+    </form>
+
+    <div id="output" class="output-grid"></div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
